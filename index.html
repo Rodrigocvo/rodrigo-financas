@@ -1,0 +1,202 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Finanças PRO • A42115</title>
+  <meta name="theme-color" content="#0B0B0B" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo"></div>
+      <h1>Finanças PRO</h1>
+    </div>
+    <div class="actions">
+      <button id="btnExport" class="btn ghost" title="Exportar CSV">Exportar</button>
+      <button id="btnTheme" class="btn" title="Tema">🌙</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-target="#dashboard">Dashboard</button>
+    <button class="tab" data-target="#lancamentos">Lançamentos</button>
+    <button class="tab" data-target="#categorias">Categorias</button>
+    <button class="tab" data-target="#relatorios">Relatórios</button>
+    <button class="tab" data-target="#config">Config</button>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="view active">
+      <div class="toolbar">
+        <label>Mês/Ano:
+          <input type="month" id="dashPeriodo" />
+        </label>
+      </div>
+      <div class="grid">
+        <div class="card kpi">
+          <span class="kpi-label">Receitas (mês)</span>
+          <span id="kpiReceitas" class="kpi-value">R$ 0,00</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Despesas (mês)</span>
+          <span id="kpiDespesas" class="kpi-value">R$ 0,00</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Saldo (mês)</span>
+          <span id="kpiSaldo" class="kpi-value emph">R$ 0,00</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Cartão de Crédito</span>
+          <span id="kpiCartao" class="kpi-value">R$ 0,00</span>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Despesas por categoria</h3>
+          <canvas id="pieCategorias" width="360" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h3>Evolução diária (R$)</h3>
+          <canvas id="barDiaria" width="360" height="220"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Próximos vencimentos (15 dias)</h3>
+        <table class="table" id="tblVencimentos">
+          <thead>
+            <tr>
+              <th>Data</th><th>Vencimento</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LANCAMENTOS -->
+    <section id="lancamentos" class="view">
+      <form id="formLanc" class="form">
+        <div class="row">
+          <label>Tipo
+            <select id="tipo">
+              <option value="Despesa">Despesa</option>
+              <option value="Receita">Receita</option>
+            </select>
+          </label>
+          <label>Categoria
+            <select id="categoria"></select>
+          </label>
+          <label>Valor
+            <input type="number" id="valor" min="0" step="0.01" required />
+          </label>
+        </div>
+        <div class="row">
+          <label>Data
+            <input type="date" id="data" required />
+          </label>
+          <label>Vencimento
+            <input type="date" id="venc" />
+          </label>
+          <label>Status
+            <select id="status">
+              <option value="Não pago">Não pago</option>
+              <option value="Pago">Pago</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="w-100">Descrição
+            <input type="text" id="descricao" placeholder="Ex.: fatura Visa, energia, mercado..." />
+          </label>
+        </div>
+        <div class="row end">
+          <button type="reset" class="btn ghost">Limpar</button>
+          <button type="submit" class="btn">Salvar</button>
+        </div>
+      </form>
+
+      <div class="toolbar">
+        <label>Filtrar por mês:
+          <input type="month" id="fltPeriodo" />
+        </label>
+        <label>Categoria:
+          <select id="fltCategoria"></select>
+        </label>
+        <label>Status:
+          <select id="fltStatus">
+            <option value="">Todos</option>
+            <option value="Pago">Pago</option>
+            <option value="Não pago">Não pago</option>
+          </select>
+        </label>
+      </div>
+
+      <table class="table" id="tblLanc">
+        <thead>
+          <tr>
+            <th>Data</th><th>Venc.</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section id="categorias" class="view">
+      <form id="formCat" class="form">
+        <div class="row">
+          <label>Nova categoria
+            <input type="text" id="novaCategoria" placeholder="Ex.: Academia" />
+          </label>
+          <button id="btnAddCat" type="button" class="btn">Adicionar</button>
+        </div>
+      </form>
+      <ul id="listaCategorias" class="chips"></ul>
+    </section>
+
+    <!-- RELATORIOS -->
+    <section id="relatorios" class="view">
+      <div class="toolbar">
+        <label>Mês/Ano:
+          <input type="month" id="repPeriodo" />
+        </label>
+      </div>
+      <div class="card">
+        <h3>Resumo do mês</h3>
+        <table class="table" id="tblResumoMes">
+          <thead>
+            <tr><th>Categoria</th><th>Total</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section id="config" class="view">
+      <div class="card">
+        <h3>Preferências</h3>
+        <div class="row">
+          <label>
+            Tema automático (seguir sistema)
+            <input type="checkbox" id="prefAutoTheme" />
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Instalação</h3>
+        <p>Para instalar como app: abra no celular → menu → <b>Adicionar à Tela inicial</b>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Feito para a42115 • Tema Preto & Dourado (fosco)</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
